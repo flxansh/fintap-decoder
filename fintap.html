@@ -1,0 +1,1153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FinTap — Smart Loan & Financial Toolkit</title>
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --surface: #131a2b;
+      --surface-2: #1b243b;
+      --border: #283554;
+      --text: #f3f6fc;
+      --muted: #94a3b8;
+      --primary: #6366f1;
+      --primary-glow: rgba(99, 102, 241, 0.35);
+      --accent-teal: #14b8a6;
+      --accent-amber: #f59e0b;
+      --accent-rose: #f43f5e;
+      --accent-cyan: #06b6d4;
+      --radius: 18px;
+      --nav-height: 74px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif; }
+    body {
+      background: radial-gradient(circle at top right, #172038, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: calc(var(--nav-height) + 28px);
+    }
+    header {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 22px 20px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .logo {
+      width: 42px; height: 42px; border-radius: 13px;
+      background: linear-gradient(135deg, #6366f1, #14b8a6);
+      display: grid; place-items: center; font-weight: 900; font-size: 1.2rem;
+      box-shadow: 0 8px 24px var(--primary-glow);
+    }
+    .brand h1 { font-size: 1.35rem; letter-spacing: -0.02em; }
+    .brand span { font-size: 0.78rem; color: var(--muted); display: block; }
+    .header-actions { display: flex; align-items: center; gap: 10px; }
+    .badge {
+      background: rgba(20, 184, 166, 0.14);
+      color: #2dd4bf;
+      border: 1px solid rgba(45, 212, 191, 0.3);
+      padding: 6px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 600;
+    }
+    .companion-pill {
+      background: rgba(99, 102, 241, 0.18);
+      color: #c7d2fe;
+      border: 1px solid rgba(99, 102, 241, 0.45);
+      padding: 6px 13px; border-radius: 999px; font-size: 0.78rem; font-weight: 700;
+      cursor: pointer; transition: background 0.18s ease, transform 0.18s ease;
+    }
+    .companion-pill:hover { background: rgba(99, 102, 241, 0.32); transform: translateY(-1px); }
+    main { max-width: 1080px; margin: 0 auto; padding: 14px 20px; }
+    .view { display: none; animation: fadeIn 0.25s ease; }
+    .view.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    .hero {
+      background: linear-gradient(135deg, #1e2946 0%, #131a2b 100%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      margin-bottom: 20px;
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 18px;
+      align-items: center;
+    }
+    @media (max-width: 720px) { .hero { grid-template-columns: 1fr; } }
+    .hero h2 { font-size: 1.5rem; margin-bottom: 6px; }
+    .hero p { color: var(--muted); font-size: 0.92rem; line-height: 1.5; }
+    .stats-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .stat-pill {
+      background: rgba(11, 15, 25, 0.55);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+    }
+    .stat-pill small { color: var(--muted); font-size: 0.75rem; display: block; margin-bottom: 4px; }
+    .stat-pill strong { font-size: 1.25rem; color: #fff; }
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+    @media (max-width: 900px) { .cards-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 600px) { .cards-grid { grid-template-columns: 1fr; } }
+    .feature-card {
+      position: relative;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 22px;
+      padding: 24px;
+      cursor: pointer;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+    .feature-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--primary);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.38);
+    }
+    .feature-card.teal:hover { border-color: var(--accent-teal); }
+    .feature-card.amber:hover { border-color: var(--accent-amber); }
+    .feature-card.rose:hover { border-color: var(--accent-rose); }
+    .feature-card.cyan:hover { border-color: var(--accent-cyan); }
+    .card-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 18px; }
+    .card-icon {
+      width: 50px; height: 50px; border-radius: 15px;
+      display: grid; place-items: center; font-size: 1.45rem; font-weight: 800;
+    }
+    .card-tag {
+      font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
+      padding: 4px 9px; border-radius: 999px; background: var(--surface-2); color: var(--muted);
+      border: 1px solid var(--border);
+    }
+    .card-tag.ai { background: rgba(244, 63, 94, 0.14); color: #fda4af; border-color: rgba(244, 63, 94, 0.35); }
+    .icon-indigo { background: rgba(99, 102, 241, 0.18); color: #818cf8; }
+    .icon-teal { background: rgba(20, 184, 166, 0.18); color: #2dd4bf; }
+    .icon-amber { background: rgba(245, 158, 11, 0.18); color: #fbbf24; }
+    .icon-rose { background: rgba(244, 63, 94, 0.18); color: #fb7185; }
+    .icon-cyan { background: rgba(6, 182, 212, 0.18); color: #22d3ee; }
+    .feature-card h3 { font-size: 1.22rem; margin-bottom: 8px; }
+    .feature-card p { color: var(--muted); font-size: 0.9rem; line-height: 1.5; margin-bottom: 20px; }
+    .card-cta {
+      display: inline-flex; align-items: center; justify-content: space-between;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 11px 15px; border-radius: 12px;
+      font-weight: 700; font-size: 0.88rem; color: var(--text);
+    }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 24px;
+    }
+    .panel-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; gap: 12px; flex-wrap: wrap; }
+    .panel-head h2 { font-size: 1.4rem; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+    @media (max-width: 780px) { .grid-2 { grid-template-columns: 1fr; } }
+    .field { margin-bottom: 16px; }
+    .field label { display: flex; justify-content: space-between; font-size: 0.86rem; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
+    .field label span { color: #fff; font-weight: 700; }
+    input[type="number"], input[type="text"], textarea, select {
+      width: 100%; background: var(--bg); border: 1px solid var(--border);
+      color: #fff; padding: 12px 14px; border-radius: 12px; font-size: 0.95rem;
+    }
+    input[type="range"] { width: 100%; accent-color: var(--primary); cursor: pointer; }
+    button.btn {
+      background: linear-gradient(135deg, #6366f1, #4f46e5);
+      color: #fff; border: none; padding: 12px 18px; border-radius: 12px;
+      font-weight: 700; font-size: 0.92rem; cursor: pointer;
+    }
+    button.btn.secondary { background: var(--surface-2); border: 1px solid var(--border); }
+    button.btn.rose { background: linear-gradient(135deg, #f43f5e, #e11d48); }
+    button.btn.sm { padding: 8px 13px; font-size: 0.82rem; border-radius: 10px; }
+    .result-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+    }
+    .big-metric { font-size: 2.2rem; font-weight: 900; color: #2dd4bf; margin: 4px 0 14px; }
+    .breakdown-line {
+      display: flex; justify-content: space-between; padding: 10px 0;
+      border-top: 1px solid var(--border); font-size: 0.9rem; gap: 12px;
+    }
+    .breakdown-line span:first-child { color: var(--muted); }
+    .faq-item {
+      border: 1px solid var(--border); background: var(--bg);
+      border-radius: 14px; margin-bottom: 10px; overflow: hidden;
+    }
+    .faq-q {
+      width: 100%; text-align: left; background: none; border: none; color: #fff;
+      padding: 15px 16px; font-weight: 700; font-size: 0.94rem; cursor: pointer;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .faq-a { display: none; padding: 0 16px 15px; color: var(--muted); font-size: 0.88rem; line-height: 1.5; }
+    .faq-item.open .faq-a { display: block; }
+    .ticket-toast {
+      margin-top: 12px; padding: 12px 14px; border-radius: 12px;
+      background: rgba(20, 184, 166, 0.15); border: 1px solid rgba(45, 212, 191, 0.35);
+      color: #5eead4; font-size: 0.86rem; display: none;
+    }
+    .finding {
+      padding: 13px 15px; border-radius: 12px; margin-bottom: 10px;
+      background: var(--surface-2); border-left: 4px solid var(--accent-amber);
+    }
+    .finding.danger { border-left-color: var(--accent-rose); }
+    .finding.good { border-left-color: var(--accent-teal); }
+    .finding strong { display: block; font-size: 0.92rem; margin-bottom: 3px; }
+    .finding p { color: var(--muted); font-size: 0.84rem; line-height: 1.45; }
+    .risk-header {
+      display: flex; align-items: center; justify-content: space-between; gap: 14px;
+      padding-bottom: 14px; margin-bottom: 14px; border-bottom: 1px solid var(--border);
+    }
+    .risk-score { font-size: 2rem; font-weight: 900; }
+    .risk-bar {
+      height: 10px; border-radius: 999px; background: var(--surface-2); overflow: hidden; margin-bottom: 16px;
+    }
+    .risk-bar-fill { height: 100%; width: 0%; transition: width 0.35s ease, background 0.35s ease; }
+    .ask-ai-box {
+      margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+    }
+    .compare-summary {
+      background: linear-gradient(135deg, rgba(6, 182, 212, 0.14), rgba(99, 102, 241, 0.14));
+      border: 1px solid rgba(34, 211, 238, 0.35);
+      border-radius: 16px; padding: 16px 18px; margin-top: 18px;
+    }
+    .compare-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 14px;
+    }
+    @media (max-width: 720px) { .compare-grid { grid-template-columns: 1fr; } }
+    .offer-col {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 16px; padding: 18px;
+    }
+    .offer-col.winner { border-color: var(--accent-teal); box-shadow: 0 0 0 1px rgba(20, 184, 166, 0.3); }
+    .winner-badge {
+      display: inline-block; background: rgba(20, 184, 166, 0.18); color: #2dd4bf;
+      font-size: 0.72rem; font-weight: 800; padding: 4px 10px; border-radius: 999px; margin-bottom: 8px;
+    }
+    .companion-drawer {
+      position: fixed; top: 0; right: 0; bottom: var(--nav-height);
+      width: min(390px, 100vw);
+      background: rgba(15, 22, 38, 0.97);
+      backdrop-filter: blur(18px);
+      border-left: 1px solid var(--border);
+      z-index: 60;
+      display: flex; flex-direction: column;
+      transform: translateX(102%);
+      transition: transform 0.26s ease;
+      box-shadow: -14px 0 38px rgba(0, 0, 0, 0.5);
+    }
+    .companion-drawer.open { transform: translateX(0); }
+    .companion-head {
+      padding: 16px 18px; border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    }
+    .companion-head h3 { font-size: 1.02rem; display: flex; align-items: center; gap: 8px; }
+    .pulse-dot {
+      width: 9px; height: 9px; border-radius: 50%; background: #2dd4bf;
+      box-shadow: 0 0 0 4px rgba(45, 212, 191, 0.2);
+    }
+    .companion-context {
+      padding: 10px 18px; background: rgba(99, 102, 241, 0.12);
+      border-bottom: 1px solid var(--border); font-size: 0.78rem; color: #c7d2fe;
+    }
+    .companion-messages {
+      flex: 1; overflow-y: auto; padding: 14px 18px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .msg {
+      padding: 11px 13px; border-radius: 14px; font-size: 0.86rem; line-height: 1.48; max-width: 92%;
+    }
+    .msg.ai { background: var(--surface-2); border: 1px solid var(--border); color: var(--text); align-self: flex-start; }
+    .msg.user { background: var(--primary); color: #fff; align-self: flex-end; }
+    .companion-prompts {
+      padding: 8px 18px; display: flex; gap: 6px; overflow-x: auto; border-top: 1px solid var(--border);
+    }
+    .prompt-chip {
+      white-space: nowrap; background: var(--surface-2); border: 1px solid var(--border);
+      color: #cbd5e1; padding: 6px 10px; border-radius: 999px; font-size: 0.74rem; cursor: pointer;
+    }
+    .prompt-chip:hover { border-color: var(--primary); color: #fff; }
+    .companion-input {
+      padding: 12px 14px; border-top: 1px solid var(--border); display: flex; gap: 8px;
+    }
+    .companion-input input { padding: 10px 12px; font-size: 0.88rem; }
+    .credits-footer {
+      max-width: 1080px;
+      margin: 34px auto 18px;
+      padding: 18px 24px;
+      border-top: 1px solid rgba(40, 53, 84, 0.65);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+    .footer-brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #94a3b8;
+      font-weight: 500;
+    }
+    .footer-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent-teal);
+      opacity: 0.8;
+    }
+    .credits-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(19, 26, 43, 0.72);
+      border: 1px solid rgba(99, 102, 241, 0.28);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.22);
+      backdrop-filter: blur(8px);
+    }
+    .credits-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #64748b;
+      font-weight: 700;
+    }
+    .credit-divider {
+      width: 1px;
+      height: 12px;
+      background: var(--border);
+    }
+    .credit-year {
+      color: #cbd5e1;
+      font-weight: 600;
+      font-size: 0.78rem;
+      letter-spacing: 0.02em;
+    }
+    .credit-author {
+      font-weight: 800;
+      font-size: 0.84rem;
+      letter-spacing: 0.03em;
+      background: linear-gradient(135deg, #a5b4fc, #5eead4);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      height: var(--nav-height);
+      background: rgba(15, 22, 38, 0.94);
+      backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      display: flex; justify-content: center; align-items: center;
+      z-index: 70;
+    }
+    .nav-inner {
+      width: 100%; max-width: 960px;
+      display: grid; grid-template-columns: repeat(7, 1fr);
+      padding: 0 4px;
+    }
+    .nav-btn {
+      background: none; border: none; color: var(--muted);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 3px; padding: 6px 1px; cursor: pointer; font-size: 0.65rem; font-weight: 600;
+      white-space: nowrap;
+      transition: color 0.18s ease;
+    }
+    .nav-btn .ico {
+      font-size: 1.04rem; padding: 3px 9px; border-radius: 999px;
+      transition: background 0.18s ease, color 0.18s ease;
+    }
+    .nav-btn.active { color: #fff; }
+    .nav-btn.active .ico { background: rgba(99, 102, 241, 0.28); color: #a5b4fc; }
+    .nav-btn.companion-nav .ico { color: #c7d2fe; }
+    .nav-btn.companion-nav.active { color: #c7d2fe; }
+    .nav-btn.companion-nav.active .ico { background: linear-gradient(135deg, rgba(99, 102, 241, 0.36), rgba(20, 184, 166, 0.28)); color: #fff; }
+    @media (max-width: 520px) {
+      .nav-btn { font-size: 0.58rem; letter-spacing: -0.02em; }
+      .nav-btn .ico { font-size: 0.96rem; padding: 2px 7px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="logo">FT</div>
+      <div>
+        <h1>FinTap</h1>
+        <span>Transparent Credit &amp; Loan Hub</span>
+      </div>
+    </div>
+    <div class="header-actions">
+      <div class="badge" id="liveAprBadge">Est. APR: 8.42%</div>
+      <button class="companion-pill" onclick="toggleCompanion()">&#10024; AI Companion</button>
+    </div>
+  </header>
+  <main>
+    <section id="view-dashboard" class="view active">
+      <div class="hero">
+        <div>
+          <h2>Take command of every loan decision.</h2>
+          <p>Calculate true borrowing costs, decode dense lender jargon, scan agreements for red flags, compare competing offers side by side, or get step-by-step guidance from your AI Loan Companion.</p>
+        </div>
+        <div class="stats-row">
+          <div class="stat-pill">
+            <small>Last Calculated APR</small>
+            <strong id="dashApr">8.42%</strong>
+          </div>
+          <div class="stat-pill">
+            <small>Est. Monthly Payment</small>
+            <strong id="dashMonthly">&#8377;464.86</strong>
+          </div>
+          <div class="stat-pill">
+            <small>Contract Risk Score</small>
+            <strong id="dashRisk" style="color:#94a3b8;">Awaiting Scan</strong>
+          </div>
+        </div>
+      </div>
+      <div class="cards-grid">
+        <article class="feature-card teal" onclick="switchTab('apr')">
+          <div>
+            <div class="card-top">
+              <div class="card-icon icon-teal">%</div>
+              <span class="card-tag">Math Engine</span>
+            </div>
+            <h3>APR Calculator</h3>
+            <p>Reveal the true Annual Percentage Rate by factoring upfront origination and closing fees into your base interest rate.</p>
+          </div>
+          <div class="card-cta"><span>Open Calculator</span><span>&rarr;</span></div>
+        </article>
+        <article class="feature-card amber" onclick="switchTab('decoder')">
+          <div>
+            <div class="card-top">
+              <div class="card-icon icon-amber">&#128269;</div>
+              <span class="card-tag">Plain English</span>
+            </div>
+            <h3>Loan Decoder</h3>
+            <p>Paste any loan clause or fine print to translate legal jargon into clear, plain-English takeaways in seconds.</p>
+          </div>
+          <div class="card-cta"><span>Decode Fine Print</span><span>&rarr;</span></div>
+        </article>
+        <article class="feature-card rose" onclick="switchTab('scanner')">
+          <div>
+            <div class="card-top">
+              <div class="card-icon icon-rose">&#9888;</div>
+              <span class="card-tag ai">AI Scanner</span>
+            </div>
+            <h3>Red Flag Scanner</h3>
+            <p>Run an AI risk audit on full loan agreements to score predatory traps, hidden fees, auto-debit locks, and balloon clauses.</p>
+          </div>
+          <div class="card-cta"><span>Scan Agreement</span><span>&rarr;</span></div>
+        </article>
+        <article class="feature-card cyan" onclick="switchTab('compare')">
+          <div>
+            <div class="card-top">
+              <div class="card-icon icon-cyan">&#8644;</div>
+              <span class="card-tag">Side-by-Side</span>
+            </div>
+            <h3>Clause Comparison</h3>
+            <p>Compare two loan agreements or lender clauses side by side to see which offer has lower risk and cleaner terms.</p>
+          </div>
+          <div class="card-cta"><span>Compare Offers</span><span>&rarr;</span></div>
+        </article>
+        <article class="feature-card" onclick="toggleCompanion(true)">
+          <div>
+            <div class="card-top">
+              <div class="card-icon icon-indigo">&#10024;</div>
+              <span class="card-tag ai">Live Guide</span>
+            </div>
+            <h3>AI Loan Companion</h3>
+            <p>Your side-by-side financial advisor that explains what to look for, answers questions live, and routes you to the right tool.</p>
+          </div>
+          <div class="card-cta"><span>Launch Companion</span><span>&rarr;</span></div>
+        </article>
+        <article class="feature-card" onclick="switchTab('helpdesk')">
+          <div>
+            <div class="card-top">
+              <div class="card-icon icon-indigo">?</div>
+              <span class="card-tag">24/7 Support</span>
+            </div>
+            <h3>Helpdesk</h3>
+            <p>Browse instant answers on credit impact, escrow, and payoff schedules, or submit a priority support ticket.</p>
+          </div>
+          <div class="card-cta"><span>Get Support</span><span>&rarr;</span></div>
+        </article>
+      </div>
+    </section>
+    <section id="view-apr" class="view">
+      <div class="panel">
+        <div class="panel-head">
+          <h2>True APR Calculator</h2>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn secondary sm" onclick="askCompanionAbout('apr')">&#10024; Ask Companion</button>
+            <button class="btn secondary sm" onclick="resetApr()">Reset Defaults</button>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div>
+            <div class="field">
+              <label for="loanAmount">Loan Amount (&#8377;) <span id="lblAmount">&#8377;15,000</span></label>
+              <input type="range" id="loanAmount" min="1000" max="5000000" step="500" value="15000" />
+            </div>
+            <div class="field">
+              <label for="interestRate">Nominal Interest Rate (%) <span id="lblRate">7.25%</span></label>
+              <input type="range" id="interestRate" min="1" max="30" step="0.25" value="7.25" />
+            </div>
+            <div class="field">
+              <label for="loanTerm">Loan Term (Months) <span id="lblTerm">36 mos</span></label>
+              <input type="range" id="loanTerm" min="6" max="84" step="6" value="36" />
+            </div>
+            <div class="field">
+              <label for="loanFees">Upfront Origination / Closing Fees (&#8377;) <span id="lblFees">&#8377;250</span></label>
+              <input type="number" id="loanFees" min="0" max="25000" step="25" value="250" />
+            </div>
+          </div>
+          <div class="result-box">
+            <small style="color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.05em;">Effective Annual Percentage Rate</small>
+            <div class="big-metric" id="resApr">8.42%</div>
+            <div class="breakdown-line"><span>Monthly Payment</span><strong id="resMonthly">&#8377;464.86</strong></div>
+            <div class="breakdown-line"><span>Net Amount Received</span><strong id="resNet">&#8377;14,750.00</strong></div>
+            <div class="breakdown-line"><span>Total Interest Paid</span><strong id="resInterest">&#8377;1,735.06</strong></div>
+            <div class="breakdown-line"><span>Total Cost of Borrowing</span><strong id="resTotalCost">&#8377;1,985.06</strong></div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section id="view-decoder" class="view">
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Loan Fine-Print Decoder</h2>
+          <button class="btn secondary sm" onclick="askCompanionAbout('decoder')">&#10024; Explain with Companion</button>
+        </div>
+        <div class="field">
+          <textarea id="clauseInput" rows="4" placeholder="Paste loan agreement text or terms here..."></textarea>
+        </div>
+        <div style="display:flex;gap:10px;margin-bottom:18px;flex-wrap:wrap;align-items:center;">
+          <button class="btn" id="btnDecodeTerms" onclick="decodeClause()">Decode Terms</button>
+          <button class="btn secondary" onclick="sendToScanner()">Send to Red Flag Scanner &rarr;</button>
+          <button class="btn secondary" id="btnClearDecoder" onclick="document.getElementById('clauseInput').value='';decodeClause();">Clear</button>
+          <span class="badge" id="decoderRiskBadge" style="margin-left:auto;background:rgba(148,163,184,0.15);color:#cbd5e1;border-color:rgba(148,163,184,0.3);">Risk: Awaiting Text</span>
+        </div>
+        <div id="decoderResults"></div>
+      </div>
+    </section>
+    <section id="view-scanner" class="view">
+      <div class="panel">
+        <div class="panel-head">
+          <h2>AI Loan Red Flag Scanner</h2>
+          <button class="btn secondary sm" onclick="askCompanionAbout('scanner')">&#10024; Side-by-Side Review</button>
+        </div>
+        <div class="grid-2">
+          <div>
+            <div class="field">
+              <label>Full Contract / Agreement Excerpt</label>
+              <textarea id="scannerInput" rows="8" placeholder="Paste full loan contract, BNPL checkout disclosure, or fine print to audit for hidden traps..."></textarea>
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <button class="btn rose" onclick="runRedFlagScan()">&#9888; Run AI Red Flag Scan</button>
+              <button class="btn secondary" onclick="document.getElementById('scannerInput').value='';runRedFlagScan();">Clear</button>
+            </div>
+          </div>
+          <div class="result-box">
+            <div class="risk-header">
+              <div>
+                <small style="color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.05em;">AI Contract Risk Score</small>
+                <div class="risk-score" id="riskScoreVal" style="color:#94a3b8;">0 / 100</div>
+              </div>
+              <span class="badge" id="riskBadge" style="background:rgba(148,163,184,0.15);color:#cbd5e1;border-color:rgba(148,163,184,0.3);">Awaiting Text</span>
+            </div>
+            <div class="risk-bar"><div class="risk-bar-fill" id="riskBarFill"></div></div>
+            <div id="scannerFindings"></div>
+            <div class="ask-ai-box">
+              <span style="font-size:0.82rem;color:var(--muted);">Need help negotiating or understanding these flags?</span>
+              <button class="btn secondary sm" onclick="askCompanionAbout('scanner')">Ask AI Companion</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section id="view-compare" class="view">
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Clause Comparison Tool</h2>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn secondary sm" onclick="askCompanionAbout('compare')">&#10024; Ask Which to Pick</button>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label>Lender A — Clause / Offer Terms</label>
+            <textarea id="compareA" rows="5" placeholder="Paste Lender A terms (e.g., interest rate, fees, prepayment rules)..."></textarea>
+          </div>
+          <div class="field">
+            <label>Lender B — Clause / Offer Terms</label>
+            <textarea id="compareB" rows="5" placeholder="Paste Lender B terms to compare side by side..."></textarea>
+          </div>
+        </div>
+        <button class="btn" onclick="compareClauses()">&#8644; Compare Clauses Side by Side</button>
+        <div id="compareOutput"></div>
+      </div>
+    </section>
+    <section id="view-helpdesk" class="view">
+      <div class="panel">
+        <div class="panel-head">
+          <h2>FinTap Helpdesk</h2>
+        </div>
+        <div class="grid-2">
+          <div>
+            <div class="field">
+              <input type="text" id="faqSearch" placeholder="Search FAQs (e.g., APR, credit score, early payoff)..." oninput="filterFaqs()" />
+            </div>
+            <div id="faqList"></div>
+          </div>
+          <div class="result-box">
+            <h3 style="margin-bottom:12px;">Contact a Specialist</h3>
+            <div class="field">
+              <label>Topic</label>
+              <select id="ticketTopic">
+                <option>APR &amp; Fee Discrepancy</option>
+                <option>Loan Agreement Review</option>
+                <option>Payment &amp; Refinancing</option>
+                <option>Account &amp; Technical Support</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Your Question</label>
+              <textarea id="ticketMsg" rows="3" placeholder="Describe how we can help..."></textarea>
+            </div>
+            <button class="btn" onclick="submitTicket()">Submit Request</button>
+            <div class="ticket-toast" id="ticketToast"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="credits-footer">
+    <div class="footer-brand">
+      <span class="footer-dot"></span>
+      <span>FinTap &bull; Transparent Credit &amp; Loan Hub</span>
+    </div>
+    <div class="credits-pill" aria-label="Credits">
+      <span class="credit-author">@2026 - flxansh</span>
+    </div>
+  </footer>
+  <aside class="companion-drawer" id="companionDrawer" aria-label="AI Loan Companion">
+    <div class="companion-head">
+      <h3><span class="pulse-dot"></span> AI Loan Companion</h3>
+      <button class="btn secondary sm" onclick="toggleCompanion(false)">Close &times;</button>
+    </div>
+    <div class="companion-context" id="companionContext">Context: Viewing Dashboard &bull; Ready to guide your next step</div>
+    <div class="companion-messages" id="companionMessages">
+      <div class="msg ai">Hi! I am your side-by-side <strong>FinTap AI Loan Companion</strong>. Tell me what loan or agreement you are reviewing, or tap a quick step below and I will guide you directly to the right tool.</div>
+    </div>
+    <div class="companion-prompts">
+      <button class="prompt-chip" onclick="sendCompanionPrompt('What should I check before signing a loan?')">Checklist before signing</button>
+      <button class="prompt-chip" onclick="sendCompanionPrompt('Scan my current agreement for red flags')">Scan for red flags</button>
+      <button class="prompt-chip" onclick="sendCompanionPrompt('Compare two loan offers')">Compare two offers</button>
+      <button class="prompt-chip" onclick="sendCompanionPrompt('Check if my APR is fair')">Check my APR</button>
+    </div>
+    <div class="companion-input">
+      <input type="text" id="companionInput" placeholder="Ask about any clause, fee, or step..." onkeydown="if(event.key==='Enter')sendCompanionMsg()" />
+      <button class="btn sm" onclick="sendCompanionMsg()">Send</button>
+    </div>
+  </aside>
+  <nav class="bottom-nav" aria-label="Primary Navigation">
+    <div class="nav-inner">
+      <button class="nav-btn active" data-tab="dashboard" onclick="switchTab('dashboard')">
+        <span class="ico">&#8962;</span>
+        <span>Dashboard</span>
+      </button>
+      <button class="nav-btn" data-tab="apr" onclick="switchTab('apr')">
+        <span class="ico">%</span>
+        <span>APR Calc</span>
+      </button>
+      <button class="nav-btn" data-tab="decoder" onclick="switchTab('decoder')">
+        <span class="ico">&#128269;</span>
+        <span>Decoder</span>
+      </button>
+      <button class="nav-btn" data-tab="scanner" onclick="switchTab('scanner')">
+        <span class="ico">&#9888;</span>
+        <span>Red Flags</span>
+      </button>
+      <button class="nav-btn" data-tab="compare" onclick="switchTab('compare')">
+        <span class="ico">&#8644;</span>
+        <span>Compare</span>
+      </button>
+      <button class="nav-btn companion-nav" id="navCompanionBtn" data-tab="companion" onclick="toggleCompanion()">
+        <span class="ico">&#10024;</span>
+        <span>AI Companion</span>
+      </button>
+      <button class="nav-btn" data-tab="helpdesk" onclick="switchTab('helpdesk')">
+        <span class="ico">?</span>
+        <span>Helpdesk</span>
+      </button>
+    </div>
+  </nav>
+  <script>
+    let currentTab = "dashboard";
+    const appState = {
+      apr: 8.42,
+      monthlyPayment: 464.86,
+      riskScore: 0,
+      riskLabel: "Awaiting Scan",
+      riskColor: "#94a3b8"
+    };
+
+    function evaluateRisk(text) {
+      const clean = (text || "").trim();
+      if (!clean) {
+        return {
+          empty: true,
+          score: 0,
+          label: "Awaiting Text",
+          color: "#94a3b8",
+          badgeBg: "rgba(148,163,184,0.15)",
+          badgeColor: "#cbd5e1",
+          barBg: "#64748b",
+          hits: []
+        };
+      }
+      const rules = [
+        { re: /retroactive|deferred interest|29\.99%|3[0-9]%/i, weight: 32, level: "danger", title: "Retroactive / High-Rate Trap", plainTitle: "Plain Translation: Retroactive / High-Rate Trap", desc: "Deferred interest or high APR (>25%) can spike your balance if a single deadline is missed." },
+        { re: /prepayment penalty|early payoff|early settlement surcharge/i, weight: 24, level: "danger", title: "Early Payoff Lock-In Penalty", plainTitle: "Plain Translation: Early Payoff Fee", desc: "If you pay off or refinance early, the lender charges a penalty fee—locking you into future interest." },
+        { re: /balloon payment|lump[- ]sum/i, weight: 28, level: "danger", title: "Balloon Payment Risk", plainTitle: "Plain Translation: Large Final Lump Sum", desc: "Smaller monthly payments now, followed by one massive bill at the end of the loan." },
+        { re: /auto-debit|recurring debit|ach authorization/i, weight: 16, level: "warn", title: "Recurring Auto-Debit Clause", plainTitle: "Plain Translation: Automatic Bank Withdrawal", desc: "Verify how to revoke automatic bank withdrawals so overdrafts cannot occur." },
+        { re: /unilateral|modify fee|arbitration|waiving/i, weight: 18, level: "warn", title: "Unilateral Terms / Arbitration", plainTitle: "Plain Translation: Lender-Favored Legal Terms", desc: "Limits legal dispute options or lets the lender alter terms on short notice." },
+        { re: /variable|adjustable|indexed to|prime \+/i, weight: 15, level: "warn", title: "Variable Rate Exposure", plainTitle: "Plain Translation: Floating Interest Rate", desc: "Your interest rate is not locked; if market rates rise, your monthly bill increases automatically." },
+        { re: /origination fee|processing fee|closing fee|deducted/i, weight: 14, level: "warn", title: "Upfront Fee Deduction", plainTitle: "Plain Translation: Upfront Deduction", desc: "The lender subtracts this fee before sending you cash, though you still pay interest on the full loan amount." },
+        { re: /late fee|grace period|default/i, weight: 12, level: "warn", title: "Late Payment / Default Charge", plainTitle: "Plain Translation: Late Payment Charge", desc: "Missing the due date past the grace period adds fixed fees or triggers default interest." },
+        { re: /no prepayment penalty|zero penalty|zero origination|\$0 origination|fixed/i, weight: -20, level: "good", title: "Consumer-Safe Protection", plainTitle: "Plain Translation: Transparent Fixed Terms", desc: "Your rate stays steady, no upfront fee is deducted, and you can pay early without penalty." }
+      ];
+      let score = 12;
+      const hits = [];
+      rules.forEach(rule => {
+        if (rule.re.test(clean)) {
+          score += rule.weight;
+          hits.push(rule);
+        }
+      });
+      score = Math.max(4, Math.min(98, score));
+      if (score >= 65) {
+        return { empty: false, score, label: "High Risk", color: "#fb7185", badgeBg: "rgba(244,63,94,0.16)", badgeColor: "#fda4af", barBg: "#f43f5e", hits };
+      }
+      if (score >= 35) {
+        return { empty: false, score, label: "Moderate Risk", color: "#fbbf24", badgeBg: "rgba(245,158,11,0.16)", badgeColor: "#fcd34d", barBg: "#f59e0b", hits };
+      }
+      return { empty: false, score, label: "Low Risk", color: "#2dd4bf", badgeBg: "rgba(20,184,166,0.16)", badgeColor: "#5eead4", barBg: "#14b8a6", hits };
+    }
+
+    function syncDashboardMetrics() {
+      const fmt = v => "\u20B9" + v.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      const dashApr = document.getElementById("dashApr");
+      const dashMonthly = document.getElementById("dashMonthly");
+      const liveAprBadge = document.getElementById("liveAprBadge");
+      const dashRisk = document.getElementById("dashRisk");
+      if (dashApr) dashApr.textContent = appState.apr.toFixed(2) + "%";
+      if (dashMonthly) dashMonthly.textContent = fmt(appState.monthlyPayment);
+      if (liveAprBadge) liveAprBadge.textContent = "Est. APR: " + appState.apr.toFixed(2) + "%";
+      if (dashRisk) {
+        dashRisk.textContent = appState.riskScore > 0
+          ? appState.riskScore + " / 100 (" + appState.riskLabel + ")"
+          : "Awaiting Scan";
+        dashRisk.style.color = appState.riskColor;
+      }
+      updateCompanionContext();
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      const viewEl = document.getElementById("view-" + tab);
+      if (viewEl) viewEl.classList.add("active");
+      const btn = document.querySelector(".nav-btn[data-tab='" + tab + "']");
+      if (btn) btn.classList.add("active");
+      updateCompanionContext();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function calcAPR() {
+      const amountEl = document.getElementById("loanAmount");
+      const rateEl = document.getElementById("interestRate");
+      const termEl = document.getElementById("loanTerm");
+      const feesEl = document.getElementById("loanFees");
+      if (!amountEl || !rateEl || !termEl || !feesEl) return;
+
+      const P = Math.max(0, parseFloat(amountEl.value) || 0);
+      const annualRate = Math.max(0, parseFloat(rateEl.value) || 0);
+      const n = Math.max(1, parseInt(termEl.value, 10) || 1);
+      const rawFees = parseFloat(feesEl.value);
+      const fees = Math.max(0, Math.min(P > 0 ? P - 1 : 0, isNaN(rawFees) ? 0 : rawFees));
+
+      document.getElementById("lblAmount").textContent = "\u20B9" + P.toLocaleString("en-IN");
+      document.getElementById("lblRate").textContent = annualRate.toFixed(2) + "%";
+      document.getElementById("lblTerm").textContent = n + " mos";
+      document.getElementById("lblFees").textContent = "\u20B9" + fees.toLocaleString("en-IN");
+
+      const r = annualRate / 100 / 12;
+      const payment = r === 0 ? P / n : (P * r) / (1 - Math.pow(1 + r, -n));
+      const netProceeds = Math.max(1, P - fees);
+      let guess = r > 0 ? r : 0.005;
+      for (let i = 0; i < 60; i++) {
+        if (guess <= 0) guess = 0.0001;
+        const factor = Math.pow(1 + guess, -n);
+        const f = (payment * (1 - factor)) / guess - netProceeds;
+        const df = payment * ((n * Math.pow(1 + guess, -n - 1)) / guess - (1 - factor) / (guess * guess));
+        if (Math.abs(df) < 1e-12) break;
+        const next = guess - f / df;
+        if (Math.abs(next - guess) < 1e-9) { guess = next; break; }
+        guess = next;
+      }
+      const apr = fees === 0 ? annualRate : guess * 12 * 100;
+      const totalPaid = payment * n;
+      const totalInterest = totalPaid - P;
+      const totalCost = totalInterest + fees;
+      const fmt = v => "\u20B9" + v.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+      document.getElementById("resApr").textContent = apr.toFixed(2) + "%";
+      document.getElementById("resMonthly").textContent = fmt(payment);
+      document.getElementById("resNet").textContent = fmt(netProceeds);
+      document.getElementById("resInterest").textContent = fmt(totalInterest);
+      document.getElementById("resTotalCost").textContent = fmt(totalCost);
+
+      appState.apr = apr;
+      appState.monthlyPayment = payment;
+      syncDashboardMetrics();
+    }
+
+    function resetApr() {
+      document.getElementById("loanAmount").value = 15000;
+      document.getElementById("interestRate").value = 7.25;
+      document.getElementById("loanTerm").value = 36;
+      document.getElementById("loanFees").value = 250;
+      calcAPR();
+    }
+
+    function decodeClause() {
+      const input = document.getElementById("clauseInput");
+      const box = document.getElementById("decoderResults");
+      const badgeEl = document.getElementById("decoderRiskBadge");
+      if (!input || !box) return;
+      const text = input.value.trim();
+      const evalRes = evaluateRisk(text);
+
+      if (badgeEl) {
+        badgeEl.textContent = evalRes.empty
+          ? "Risk: Awaiting Text"
+          : "Risk: " + evalRes.label + " (" + evalRes.score + "/100)";
+        badgeEl.style.background = evalRes.badgeBg;
+        badgeEl.style.color = evalRes.badgeColor;
+      }
+
+      if (!evalRes.empty) {
+        appState.riskScore = evalRes.score;
+        appState.riskLabel = evalRes.label;
+        appState.riskColor = evalRes.color;
+        syncDashboardMetrics();
+      }
+
+      if (evalRes.empty) {
+        box.innerHTML = "<p style='color:var(--muted);font-size:.9rem;'>Paste or type any loan clause above to translate legal jargon into plain English.</p>";
+        return;
+      }
+
+      const riskBanner =
+        "<div class='finding " + (evalRes.score >= 65 ? "danger" : evalRes.score < 35 ? "good" : "") + "' style='margin-bottom:12px;'>" +
+        "<strong>Overall Clause Assessment: " + evalRes.label + " (" + evalRes.score + " / 100)</strong>" +
+        "<p>" + (evalRes.score >= 65
+          ? "High-risk lender terms detected. Review the flagged clauses carefully before signing."
+          : evalRes.score >= 35
+            ? "Moderate caution advised. Some variable rates or fees require closer inspection."
+            : "Low-risk terms detected with borrower-friendly protections.") + "</p></div>";
+
+      if (!evalRes.hits.length) {
+        box.innerHTML = riskBanner + "<div class='finding good'><strong>Standard Clause Detected</strong><p>No unusual jargon matched, though you should always verify the Truth in Lending APR box before signing.</p></div>";
+        return;
+      }
+
+      box.innerHTML = riskBanner + evalRes.hits.map(m =>
+        "<div class='finding " + (m.level === "danger" ? "danger" : m.level === "good" ? "good" : "") + "'>" +
+        "<strong>" + m.plainTitle + "</strong><p>" + m.desc + "</p></div>"
+      ).join("");
+    }
+
+    function sendToScanner() {
+      const text = document.getElementById("clauseInput").value.trim();
+      if (text) document.getElementById("scannerInput").value = text;
+      switchTab("scanner");
+      runRedFlagScan();
+    }
+
+    function runRedFlagScan() {
+      const input = document.getElementById("scannerInput");
+      const scoreEl = document.getElementById("riskScoreVal");
+      const badgeEl = document.getElementById("riskBadge");
+      const fillEl = document.getElementById("riskBarFill");
+      const outEl = document.getElementById("scannerFindings");
+      if (!input || !scoreEl || !badgeEl || !fillEl || !outEl) return;
+
+      const evalRes = evaluateRisk(input.value);
+      appState.riskScore = evalRes.score;
+      appState.riskLabel = evalRes.label;
+      appState.riskColor = evalRes.color;
+      syncDashboardMetrics();
+
+      if (evalRes.empty) {
+        scoreEl.textContent = "0 / 100";
+        scoreEl.style.color = "#94a3b8";
+        badgeEl.textContent = "Awaiting Text";
+        badgeEl.style.background = "rgba(148,163,184,0.15)";
+        badgeEl.style.color = "#cbd5e1";
+        fillEl.style.width = "0%";
+        outEl.innerHTML = "<p style='color:var(--muted);font-size:.88rem;'>Paste or type a loan agreement on the left to run an AI red-flag scan.</p>";
+        return;
+      }
+
+      scoreEl.textContent = evalRes.score + " / 100";
+      scoreEl.style.color = evalRes.color;
+      fillEl.style.width = evalRes.score + "%";
+      fillEl.style.background = evalRes.barBg;
+      badgeEl.textContent = evalRes.label;
+      badgeEl.style.background = evalRes.badgeBg;
+      badgeEl.style.color = evalRes.badgeColor;
+
+      outEl.innerHTML = evalRes.hits.length
+        ? evalRes.hits.map(h =>
+            "<div class='finding " + (h.level === "danger" ? "danger" : h.level === "good" ? "good" : "") + "'>" +
+            "<strong>" + h.title + "</strong><p>" + h.desc + "</p></div>"
+          ).join("")
+        : "<div class='finding good'><strong>No Predatory Red Flags Detected</strong><p>This excerpt appears clean based on common predatory lending patterns.</p></div>";
+    }
+
+    function scoreOffer(text) {
+      let risk = 0;
+      const flags = [];
+      const pros = [];
+      if (/variable|adjustable|prime \+/i.test(text)) { risk += 25; flags.push("Variable rate can rise"); }
+      if (/fixed/i.test(text)) { pros.push("Locked fixed rate"); }
+      if (/origination fee|processing fee|closing fee/i.test(text) && !/\$0 origination|zero origination|no origination/i.test(text)) {
+        risk += 25; flags.push("Charges upfront origination/processing fee");
+      } else if (/\$0 origination|zero origination|no origination/i.test(text)) {
+        pros.push("$0 upfront origination fee");
+      }
+      if (/prepayment penalty|early payoff/i.test(text) && !/no prepayment penalty|zero penalty/i.test(text)) {
+        risk += 30; flags.push("Early payoff penalty");
+      } else if (/no prepayment penalty|zero penalty/i.test(text)) {
+        pros.push("Penalty-free early payoff");
+      }
+      if (/balloon/i.test(text)) { risk += 35; flags.push("Balloon payment at maturity"); }
+      return { risk, flags, pros };
+    }
+
+    function compareClauses() {
+      const a = document.getElementById("compareA").value.trim();
+      const b = document.getElementById("compareB").value.trim();
+      const out = document.getElementById("compareOutput");
+      if (!a || !b) {
+        out.innerHTML = "<p style='color:var(--muted);margin-top:14px;font-size:.9rem;'>Enter clauses in both Lender A and Lender B boxes above to compare them side by side.</p>";
+        return;
+      }
+      const resA = scoreOffer(a);
+      const resB = scoreOffer(b);
+      const winner = resA.risk === resB.risk ? "Tie" : (resA.risk < resB.risk ? "Lender A" : "Lender B");
+      const summaryText = winner === "Tie"
+        ? "Both offers carry similar contractual risk levels—compare their Effective APRs in the APR Calculator."
+        : winner + " offers safer, more borrower-friendly contract terms with lower hidden-fee and rate-hike risk.";
+      out.innerHTML =
+        "<div class='compare-summary'><strong>AI Comparison Verdict: " + (winner === "Tie" ? "Equal Risk Profile" : winner + " Recommended") + "</strong>" +
+        "<p style='color:var(--muted);font-size:.88rem;margin-top:4px;'>" + summaryText + "</p></div>" +
+        "<div class='compare-grid'>" +
+          "<div class='offer-col " + (winner === "Lender A" ? "winner" : "") + "'>" +
+            (winner === "Lender A" ? "<span class='winner-badge'>&#10003; Safer Contract Terms</span>" : "") +
+            "<h3>Lender A</h3>" +
+            "<div class='breakdown-line'><span>Contract Risk Score</span><strong>" + resA.risk + " pts (lower is better)</strong></div>" +
+            "<div class='breakdown-line'><span>Protections</span><strong>" + (resA.pros.join(", ") || "None specified") + "</strong></div>" +
+            "<div class='breakdown-line'><span>Caution Flags</span><strong style='color:#fda4af;'>" + (resA.flags.join(", ") || "None detected") + "</strong></div>" +
+          "</div>" +
+          "<div class='offer-col " + (winner === "Lender B" ? "winner" : "") + "'>" +
+            (winner === "Lender B" ? "<span class='winner-badge'>&#10003; Safer Contract Terms</span>" : "") +
+            "<h3>Lender B</h3>" +
+            "<div class='breakdown-line'><span>Contract Risk Score</span><strong>" + resB.risk + " pts (lower is better)</strong></div>" +
+            "<div class='breakdown-line'><span>Protections</span><strong>" + (resB.pros.join(", ") || "None specified") + "</strong></div>" +
+            "<div class='breakdown-line'><span>Caution Flags</span><strong style='color:#fda4af;'>" + (resB.flags.join(", ") || "None detected") + "</strong></div>" +
+          "</div>" +
+        "</div>";
+    }
+
+    function toggleCompanion(forceOpen) {
+      const drawer = document.getElementById("companionDrawer");
+      const isOpen = typeof forceOpen === "boolean"
+        ? drawer.classList.toggle("open", forceOpen)
+        : drawer.classList.toggle("open");
+      const navCompBtn = document.getElementById("navCompanionBtn");
+      if (navCompBtn) navCompBtn.classList.toggle("active", isOpen);
+      updateCompanionContext();
+    }
+
+    function updateCompanionContext() {
+      const labels = {
+        dashboard: "Dashboard — APR " + appState.apr.toFixed(2) + "% • Risk: " + appState.riskLabel + " (" + appState.riskScore + "/100)",
+        apr: "APR Calculator — Checking true borrowing cost (" + appState.apr.toFixed(2) + "%)",
+        decoder: "Loan Decoder — Risk: " + appState.riskLabel + " (" + appState.riskScore + "/100)",
+        scanner: "Red Flag Scanner — Risk Score: " + appState.riskScore + "/100 (" + appState.riskLabel + ")",
+        compare: "Clause Comparison — Evaluating two offers",
+        helpdesk: "Helpdesk — Browsing FAQs & support"
+      };
+      const el = document.getElementById("companionContext");
+      if (el) el.textContent = "Live Context: " + (labels[currentTab] || "FinTap Hub");
+    }
+
+    function appendCompanionMsg(text, role) {
+      const box = document.getElementById("companionMessages");
+      const div = document.createElement("div");
+      div.className = "msg " + role;
+      div.innerHTML = text;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function sendCompanionPrompt(prompt) {
+      document.getElementById("companionInput").value = prompt;
+      sendCompanionMsg();
+    }
+
+    function askCompanionAbout(section) {
+      toggleCompanion(true);
+      const prompts = {
+        apr: "Explain my current APR calculation and how origination fees affect it.",
+        decoder: "Walk me through the clause I just decoded in plain English.",
+        scanner: "Summarize the red flags in my contract and tell me what to watch out for.",
+        compare: "Help me decide between Lender A and Lender B."
+      };
+      sendCompanionPrompt(prompts[section] || "Guide me through this tool.");
+    }
+
+    function sendCompanionMsg() {
+      const input = document.getElementById("companionInput");
+      const text = input.value.trim();
+      if (!text) return;
+      appendCompanionMsg(text, "user");
+      input.value = "";
+      const q = text.toLowerCase();
+      let reply = "";
+      if (q.includes("red flag") || q.includes("scan") || q.includes("risk") || q.includes("trap")) {
+        switchTab("scanner");
+        reply = "I opened the <strong>Red Flag Scanner</strong> for you. Your current contract risk rating is <strong>" + appState.riskLabel + " (" + appState.riskScore + "/100)</strong>. Look for retroactive interest, prepayment penalties, and upfront fees.";
+      } else if (q.includes("compare") || q.includes("lender a") || q.includes("two offers") || q.includes("decide")) {
+        switchTab("compare");
+        reply = "I switched you to the <strong>Clause Comparison Tool</strong>. Paste both offers side by side—even if Lender B has a slightly higher headline rate, $0 origination fees and no prepayment penalty often make it cheaper and safer overall.";
+      } else if (q.includes("apr") || q.includes("fee") || q.includes("monthly") || q.includes("rate")) {
+        switchTab("apr");
+        const apr = document.getElementById("resApr").textContent;
+        const monthly = document.getElementById("resMonthly").textContent;
+        reply = "Your current effective APR is <strong>" + apr + "</strong> with a monthly payment of <strong>" + monthly + "</strong>. Notice how upfront origination fees reduce your net cash received while you still pay interest on the full loan principal.";
+      } else if (q.includes("decode") || q.includes("jargon") || q.includes("clause")) {
+        switchTab("decoder");
+        reply = "We are in the <strong>Loan Decoder</strong> (currently rated <strong>" + appState.riskLabel + "</strong>). Paste any confusing paragraph and I will translate it immediately.";
+      } else if (q.includes("checklist") || q.includes("signing") || q.includes("before")) {
+        reply = "Before signing any loan, verify 4 things:<br>1. <strong>True APR</strong> (not just base interest rate)<br>2. <strong>Net cash disbursed</strong> after fees<br>3. <strong>Prepayment freedom</strong> ($0 early payoff fee)<br>4. <strong>Fixed vs. variable</strong> rate cap.";
+      } else {
+        reply = "I am right beside you! You can paste any contract text into the <strong>Loan Decoder</strong> or <strong>Red Flag Scanner</strong>, compare two lenders in <strong>Compare</strong>, or test fee impact in the <strong>APR Calculator</strong>.";
+      }
+      setTimeout(() => appendCompanionMsg(reply, "ai"), 180);
+    }
+
+    const faqs = [
+      { q: "How does APR differ from my interest rate?", a: "Your interest rate is the base cost of borrowing principal. APR includes that rate plus upfront origination and closing fees annualized over the loan term." },
+      { q: "How does the AI Red Flag Scanner score contracts?", a: "It scans clauses for high-impact borrower traps including deferred/retroactive interest, prepayment penalties, balloon payments, unilateral fee edits, and auto-debit locks." },
+      { q: "Will checking rates on FinTap affect my credit score?", a: "No. Rate estimates, APR math, and contract scans run locally in your browser and never impact your credit score." },
+      { q: "How can I lower my total loan cost?", a: "Choose the shortest term your monthly budget comfortably handles, compare low-fee lenders in the Clause Comparison Tool, and make extra principal payments when no prepayment penalty applies." }
+    ];
+
+    function renderFaqs(list) {
+      document.getElementById("faqList").innerHTML = list.map((item, i) =>
+        "<div class='faq-item' id='faq-" + i + "'>" +
+        "<button class='faq-q' onclick='document.getElementById(\"faq-" + i + "\").classList.toggle(\"open\")'>" +
+        "<span>" + item.q + "</span><span>+</span></button>" +
+        "<div class='faq-a'>" + item.a + "</div></div>"
+      ).join("");
+    }
+
+    function filterFaqs() {
+      const q = document.getElementById("faqSearch").value.toLowerCase();
+      renderFaqs(faqs.filter(f => f.q.toLowerCase().includes(q) || f.a.toLowerCase().includes(q)));
+    }
+
+    function submitTicket() {
+      const msg = document.getElementById("ticketMsg").value.trim();
+      const toast = document.getElementById("ticketToast");
+      if (!msg) {
+        toast.style.display = "block";
+        toast.textContent = "Please enter a brief question before submitting.";
+        return;
+      }
+      const id = "FT-" + Math.floor(100000 + Math.random() * 900000);
+      toast.style.display = "block";
+      toast.textContent = "Ticket " + id + " received! A FinTap specialist will reply shortly.";
+      document.getElementById("ticketMsg").value = "";
+    }
+
+    function bindEventListeners() {
+      ["loanAmount", "interestRate", "loanTerm", "loanFees"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.addEventListener("input", calcAPR);
+          el.addEventListener("change", calcAPR);
+        }
+      });
+
+      const clauseInput = document.getElementById("clauseInput");
+      if (clauseInput) {
+        clauseInput.addEventListener("input", decodeClause);
+        clauseInput.addEventListener("change", decodeClause);
+      }
+
+      const scannerInput = document.getElementById("scannerInput");
+      if (scannerInput) {
+        scannerInput.addEventListener("input", runRedFlagScan);
+        scannerInput.addEventListener("change", runRedFlagScan);
+      }
+
+      ["compareA", "compareB"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.addEventListener("input", compareClauses);
+          el.addEventListener("change", compareClauses);
+        }
+      });
+
+      const faqSearch = document.getElementById("faqSearch");
+      if (faqSearch) {
+        faqSearch.addEventListener("input", filterFaqs);
+      }
+    }
+
+    function initFinTap() {
+      bindEventListeners();
+      calcAPR();
+      decodeClause();
+      runRedFlagScan();
+      compareClauses();
+      renderFaqs(faqs);
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", initFinTap);
+    } else {
+      initFinTap();
+    }
+  </script>
+</body>
+</html>
